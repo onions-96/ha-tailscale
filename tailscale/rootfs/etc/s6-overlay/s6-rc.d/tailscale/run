@@ -16,17 +16,36 @@ for _ in $(seq 1 30); do
   [[ -S /var/run/tailscale/tailscaled.sock ]] && break
   sleep 1
 done
+if [[ ! -S /var/run/tailscale/tailscaled.sock ]]; then
+  bashio::log.error "tailscaled did not start within 30 seconds. Stopping."
+  kill -TERM "${tailscaled_pid}" 2>/dev/null
+  wait "${tailscaled_pid}"
+  exit 1
+fi
 
 # --reset puts every setting not listed here back to its default, so nothing
 # can linger from an earlier configuration. Login waits in the background so
-# the service keeps running while you open the URL.
-/usr/local/bin/tailscale up \
-  --reset \
-  --hostname=homeassistant \
-  --accept-dns=false \
-  --accept-routes=false \
-  --advertise-exit-node=false \
-  --advertise-routes= \
-  --ssh=false &
+# the service keeps running while you open the URL. If "up" fails, these
+# settings were not applied, so stop rather than run with older ones.
+up_failed=/tmp/tailscale-up-failed
+rm -f "${up_failed}"
+(
+  if ! /usr/local/bin/tailscale up \
+    --reset \
+    --hostname=homeassistant \
+    --accept-dns=false \
+    --accept-routes=false \
+    --advertise-exit-node=false \
+    --advertise-routes= \
+    --ssh=false; then
+    bashio::log.error "tailscale up failed, so the settings were not applied. Stopping."
+    touch "${up_failed}"
+    kill -TERM "${tailscaled_pid}" 2>/dev/null
+  fi
+) &
 
 wait "${tailscaled_pid}"
+rc=$?
+# tailscaled exits cleanly when stopped, so report the failed "up" ourselves.
+[[ -e "${up_failed}" ]] && exit 1
+exit "${rc}"

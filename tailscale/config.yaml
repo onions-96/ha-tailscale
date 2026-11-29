@@ -4,7 +4,7 @@
 # There is no "image:" key, so Home Assistant builds this app itself from the
 # Dockerfile in this repository.
 name: Tailscale (minimal)
-version: 1.104.7-1
+version: 1.104.7-2
 slug: tailscale_minimal
 description: Tailscale VPN client with minimal permissions
 url: https://github.com/onions-96/ha-tailscale
@@ -20,3 +20,8 @@ privileged:
   - NET_RAW
 devices:
   - /dev/net/tun
+# Keep the node's private keys out of Home Assistant backups. After restoring
+# a backup, log this app in to Tailscale again.
+backup_exclude:
+  - "*_tailscale_minimal/tailscaled.state"
+  - "*_tailscale_minimal/state"
