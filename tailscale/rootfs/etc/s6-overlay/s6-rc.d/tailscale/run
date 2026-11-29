@@ -1,0 +1,32 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Start tailscaled, then bring the node up with fixed, minimal settings.
+# The first time, "tailscale up" prints a login URL to this app's log.
+# ==============================================================================
+bashio::log.info "Starting tailscaled..."
+/usr/local/bin/tailscaled \
+  --state=/data/tailscaled.state \
+  --statedir=/data/state \
+  --no-logs-no-support &
+tailscaled_pid=$!
+trap 'kill -TERM "${tailscaled_pid}" 2>/dev/null' TERM INT
+
+for _ in $(seq 1 30); do
+  [[ -S /var/run/tailscale/tailscaled.sock ]] && break
+  sleep 1
+done
+
+# --reset puts every setting not listed here back to its default, so nothing
+# can linger from an earlier configuration. Login waits in the background so
+# the service keeps running while you open the URL.
+/usr/local/bin/tailscale up \
+  --reset \
+  --hostname=homeassistant \
+  --accept-dns=false \
+  --accept-routes=false \
+  --advertise-exit-node=false \
+  --advertise-routes= \
+  --ssh=false &
+
+wait "${tailscaled_pid}"
