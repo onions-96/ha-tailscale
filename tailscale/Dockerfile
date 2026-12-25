@@ -7,9 +7,9 @@ ARG BUILD_ARCH
 # To update Tailscale: change the version and both checksums. The checksums come
 # from https://pkgs.tailscale.com/stable/tailscale_<version>_<arch>.tgz.sha256
 # Then bump "version" in config.yaml.
-ARG TAILSCALE_VERSION=1.104.7
-ARG TAILSCALE_SHA256_AMD64=e56693ff74a64f2591b7e819c280635a100aae1ddfb0ef058fcd052b7cd8d16c
-ARG TAILSCALE_SHA256_ARM64=d6bed2720310b328b861f943d7b4016c5358a9bad60575eb51e8143b79068484
+ARG TAILSCALE_VERSION=1.106.6
+ARG TAILSCALE_SHA256_AMD64=c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7
+ARG TAILSCALE_SHA256_ARM64=76acc25127c51ea02241030e996e986144d8b9e1097140bba84bd37853ed0c28
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
